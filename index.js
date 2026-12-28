@@ -14,6 +14,7 @@ module.exports = function(destFile, options) {
   var firstFile, commonBase;
   var destDir = path.dirname(destFile);
   var urlImportRules = [];
+  var charset;
   options = defaults({}, options, {
     inlineImports: true,
     rebaseUrls: true,
@@ -56,6 +57,10 @@ module.exports = function(destFile, options) {
     function collectImportUrls(styles) {
       var outRules = [];
       styles.rules.forEach(function(rule) {
+        if(rule.type === 'charset') {
+          charset = charset || rule.charset;
+          return;
+        }
         if(rule.type !== 'import') {
           return outRules.push(rule);
         }
@@ -115,6 +120,10 @@ module.exports = function(destFile, options) {
     var contents = urlImportRules.map(function(rule) {
       return '@import ' + rule.import + ';';
     }).concat(buffer).join('\n');
+
+    if(charset) {
+      contents = '@charset ' + charset + ';\n' + contents;
+    }
 
     var concatenatedFile = new Vinyl({
       base: firstFile.base,

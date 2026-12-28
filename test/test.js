@@ -29,6 +29,22 @@ function fixture(file) {
 }
 
 describe('gulp-concat-css', function() {
+  it('should put a single charset before imports', function(done) {
+    var stream = concatCss('bundle.css');
+    stream.on('data', function(file) {
+      var css = String(file.contents);
+      expect(css.indexOf('@charset "UTF-8";\n@import')).to.equal(0);
+      expect(css.match(/@charset/g)).to.have.length(1);
+      done();
+    });
+    var first = fixture('main.css');
+    var second = fixture('main.css');
+    first.contents = new Buffer('@charset "UTF-8";\na { color: red; }');
+    second.contents = new Buffer('@charset "UTF-8";\n@import url("https://example.com/style.css");');
+    stream.write(first);
+    stream.end(second);
+  });
+
   it('should only bubble up imports', function(done) {
     var now = Date.now();
     var stream = concatCss('build/bundle-bubbleonly.css', {inlineImports: false, rebaseUrls: false});
